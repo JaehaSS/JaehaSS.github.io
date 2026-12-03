@@ -58,7 +58,7 @@
     </div>
   </header>
 
-  <main id="main-content" class="site-main{% if page.wide %} site-main-wide{% endif %}">
+  <main id="main-content" class="site-main{% if page.wide or layout.wide or page.layout == 'post' %} site-main-wide{% endif %}">
     {{ content }}
   </main>
 

@@ -148,6 +148,8 @@ wide: true
 
     if (aside) aside.hidden = false;
     if (mobileToc) mobileToc.hidden = false;
+    var shell = document.querySelector('.post-shell');
+    if (shell) shell.classList.add('has-toc');
 
     if ('IntersectionObserver' in window) {
       var observer = new IntersectionObserver(function(entries) {

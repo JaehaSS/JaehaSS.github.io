@@ -1,38 +1,166 @@
 ---
 layout: default
+wide: true
 ---
 
-<article class="post">
-  <header class="post-header">
-    <time class="post-date">{{ page.date | date: "%Y년 %m월 %d일" }}</time>
-    <h1 class="post-title">{{ page.title }}</h1>
-    {% if page.tags.size > 0 %}
-    <div class="post-tags">
-      {% for tag in page.tags %}
-      <span class="tag">#{{ tag }}</span>
-      {% endfor %}
+<div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+{% assign char_count = content | strip_html | strip_newlines | size %}
+{% assign read_minutes = char_count | divided_by: 500 %}
+{% if read_minutes < 1 %}{% assign read_minutes = 1 %}{% endif %}
+
+<div class="post-shell">
+  <article class="post">
+    <header class="post-header">
+      <div class="post-meta-row">
+        <time class="post-date" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y.%m.%d" }}</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span class="post-reading-time">약 {{ read_minutes }}분 읽기</span>
+      </div>
+      <h1 class="post-title">{{ page.title }}</h1>
+      {% if page.description %}
+      <p class="post-lead">{{ page.description }}</p>
+      {% endif %}
+      {% if page.tags.size > 0 %}
+      <div class="post-tags">
+        {% for tag in page.tags %}
+        <a href="{{ '/?tag=' | append: tag | uri_escape | relative_url }}" class="tag">#{{ tag }}</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </header>
+
+    <details class="mobile-toc" id="mobile-toc" hidden>
+      <summary>목차</summary>
+      <nav aria-label="글 목차" id="mobile-toc-list"></nav>
+    </details>
+
+    <div class="post-content" id="post-content">
+      {{ content }}
     </div>
-    {% endif %}
-  </header>
 
-  <div class="post-content">
-    {{ content }}
-  </div>
+    <nav class="post-nav" aria-label="이전 및 다음 글">
+      {% if page.previous.url %}
+      <a href="{{ page.previous.url | relative_url }}" class="post-nav-item nav-prev">
+        <span class="post-nav-label">&larr; 이전 글</span>
+        <span class="post-nav-title">{{ page.previous.title }}</span>
+      </a>
+      {% endif %}
+      {% if page.next.url %}
+      <a href="{{ page.next.url | relative_url }}" class="post-nav-item nav-next">
+        <span class="post-nav-label">다음 글 &rarr;</span>
+        <span class="post-nav-title">{{ page.next.title }}</span>
+      </a>
+      {% endif %}
+    </nav>
 
-  <nav class="post-nav">
-    {% if page.previous.url %}
-    <a href="{{ page.previous.url | relative_url }}" class="nav-prev">
-      &larr; {{ page.previous.title }}
-    </a>
-    {% endif %}
-    {% if page.next.url %}
-    <a href="{{ page.next.url | relative_url }}" class="nav-next">
-      {{ page.next.title }} &rarr;
-    </a>
-    {% endif %}
-  </nav>
+    {% include ad-slot.html %}
 
-  {% include ad-slot.html %}
+    {% include giscus.html %}
+  </article>
 
-  {% include giscus.html %}
-</article>
+  <aside class="post-toc-aside" id="post-toc-aside" aria-label="글 목차" hidden>
+    <div class="toc-sticky">
+      <div class="toc-heading">목차</div>
+      <nav class="toc-list" id="toc-list"></nav>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function() {
+  var content = document.getElementById('post-content');
+  if (!content) return;
+
+  // 1. Reading progress bar
+  var progressBar = document.getElementById('reading-progress');
+  function updateProgress() {
+    if (!progressBar) return;
+    var rect = content.getBoundingClientRect();
+    var total = content.offsetHeight - window.innerHeight * 0.6;
+    if (total <= 0) { progressBar.style.transform = 'scaleX(0)'; return; }
+    var scrolled = Math.min(Math.max(-rect.top + 80, 0), total);
+    progressBar.style.transform = 'scaleX(' + (scrolled / total).toFixed(4) + ')';
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  updateProgress();
+
+  // 2. Wrap tables for clean mobile scrolling
+  content.querySelectorAll('table').forEach(function(table) {
+    if (table.parentElement && table.parentElement.classList.contains('table-wrap')) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'table-wrap';
+    table.parentNode.insertBefore(wrap, table);
+    wrap.appendChild(table);
+  });
+
+  // 3. Copy buttons for code blocks
+  content.querySelectorAll('pre').forEach(function(pre) {
+    var wrapper = document.createElement('div');
+    wrapper.className = 'code-block';
+    pre.parentNode.insertBefore(wrapper, pre);
+    wrapper.appendChild(pre);
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'code-copy-btn';
+    btn.textContent = '복사';
+    btn.addEventListener('click', function() {
+      var code = pre.querySelector('code');
+      var text = code ? code.innerText : pre.innerText;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          btn.textContent = '복사됨';
+          btn.classList.add('copied');
+          setTimeout(function() {
+            btn.textContent = '복사';
+            btn.classList.remove('copied');
+          }, 1600);
+        });
+      }
+    });
+    wrapper.appendChild(btn);
+  });
+
+  // 4. Auto-generate Table of Contents (h2, h3)
+  var headings = Array.from(content.querySelectorAll('h2, h3'));
+  if (headings.length >= 2) {
+    var aside = document.getElementById('post-toc-aside');
+    var tocList = document.getElementById('toc-list');
+    var mobileToc = document.getElementById('mobile-toc');
+    var mobileTocList = document.getElementById('mobile-toc-list');
+    var links = [];
+
+    headings.forEach(function(h, idx) {
+      if (!h.id) {
+        h.id = 'section-' + (idx + 1);
+      }
+      var a = document.createElement('a');
+      a.href = '#' + h.id;
+      a.textContent = h.textContent;
+      a.className = 'toc-link toc-' + h.tagName.toLowerCase();
+      tocList.appendChild(a);
+      links.push({ id: h.id, el: a, heading: h });
+
+      var ma = a.cloneNode(true);
+      mobileTocList.appendChild(ma);
+    });
+
+    if (aside) aside.hidden = false;
+    if (mobileToc) mobileToc.hidden = false;
+
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            links.forEach(function(item) {
+              item.el.classList.toggle('active', item.id === entry.target.id);
+            });
+          }
+        });
+      }, { rootMargin: '-80px 0px -70% 0px', threshold: 0 });
+      headings.forEach(function(h) { observer.observe(h); });
+    }
+  }
+})();
+</script>

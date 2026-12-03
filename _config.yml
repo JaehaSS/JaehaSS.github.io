@@ -1,7 +1,14 @@
-title: JaehaSS Blog
-description: 개발 블로그 & 프로젝트 모음
+title: JaehaSS
+tagline: Backend, AI Serving & AX Engineering
+description: "신재하(JaehaSS) 기술 블로그: 백엔드 아키텍처, AI 추론 서빙, 에이전트 하네스와 개발 도구 기록"
 url: "https://jaehass.github.io"
 baseurl: ""
+lang: ko_KR
+
+author:
+  name: 신재하 (Jaeha Shin)
+  email: tkdgkwogk@gmail.com
+  github: JaehaSS
 
 markdown: kramdown
 highlighter: rouge
@@ -10,9 +17,12 @@ permalink: /:year/:month/:day/:title/
 kramdown:
   input: GFM
   syntax_highlighter: rouge
+  hard_wrap: false
 
 plugins:
   - jekyll-seo-tag
+  - jekyll-feed
+  - jekyll-sitemap
 
 exclude:
   - README.md
@@ -20,3 +30,5 @@ exclude:
   - Gemfile.lock
   - node_modules
   - destiny-numbers
+  - docs
+  - scripts

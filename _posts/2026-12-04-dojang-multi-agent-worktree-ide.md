@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Dojang: 여러 AI 코딩 에이전트를 Git Worktree로 격리해 병렬로 돌리는 로컬 IDE 설계"
-date: 2026-12-04
+date: 2026-12-04 00:30:00 +0900
 description: "터미널에서 AI 코딩 에이전트를 여러 개 실행할 때 생기는 브랜치 충돌과 검토 병목을 해결하기 위해, Git worktree 격리와 hunk 단위 승인 흐름을 갖춘 로컬 데스크톱 IDE Dojang을 설계한 과정을 정리합니다."
 tags: [AI, AX, Rust]
 ---

@@ -4,6 +4,7 @@ description: "신재하(JaehaSS) 기술 블로그: 백엔드 아키텍처, AI �
 url: "https://jaehass.github.io"
 baseurl: ""
 lang: ko_KR
+timezone: Asia/Seoul
 
 author:
   name: 신재하 (Jaeha Shin)

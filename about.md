@@ -17,13 +17,13 @@ description: "신재하(Jaeha Shin) — 백엔드, AI 추론 서빙, 에이전�
 
 ### 멀티테넌트 백엔드와 대용량 처리
 - 공통 모듈과 테넌트별 정책을 분리한 Spring Boot 멀티모듈 백엔드 설계·운영(보험사 5곳 동일 플랫폼 운영)
-- RabbitMQ 공용 큐 선두 차단(Head-of-Line Blocking) 진단, OCR·VLM 큐 분리와 테넌트별 가중치 라우팅 설계
-- Python FastAPI, AWS Lambda, `asyncio` 기반 40만 건 대량 FCM 푸시 발송 파이프라인 최적화(70분에서 4분으로 단축)
+- 운영 READ DB 기반 OCR 구간 지연(95%) 진단, 테넌트별 OCR 큐·고정 슬롯 격리와 DB 기반 가중치 라우팅 재설계
+- Python FastAPI, AWS Lambda, `asyncio` 기반 40만 건 대량 FCM 푸시 발송 파이프라인 최적화(40만 토큰 드라이런 기준, 전처리·Lambda 호출 포함 70분에서 4분으로 단축)
 - Django 150개 API를 FastAPI로 무중단 단계적 이전(인증·인가 API p95 200ms → 20ms, Locust 처리량 초당 500건 → 1,000건)
 
 ### VLM 학습과 GPU 추론 서빙
 - 도메인 문서 데이터 수집·라벨링과 PaddleOCR-VL LoRA 파인튜닝(검증 150건 기준 필드 정확도 3–4% → 60%)
-- 구간별 부하테스트로 레이아웃 분석 병목을 분리하고 선별 추론 파이프라인을 구성해 vLLM 처리량 개선(0.7 RPS → 2.1 RPS)
+- BentoML을 GPU별 1:1 페어로 분리해 GPU 4장 부하 테스트 기준 추론 파이프라인 전체 처리량 개선(0.7 → 2.1 RPS)
 - 복수 GPU 서버 라우팅, BentoML 워커 수 튜닝, 운영 문서 95만 장 단위 오분류 전수 분석과 원문 재생 검증
 
 ### 배포·관측·비용 최적화

@@ -69,8 +69,8 @@ description: "공개 오픈소스 프로젝트와 기술 블로그에서 다룬 
       </div>
     </div>
     <p>
-      공용 큐에서 발생한 선두 차단(Head-of-Line Blocking)과 선형 지연(17.9초 → 965.3초)을 READ DB 지표로 규명하고,
-      이미지 중복 디코드 축소, OCR·VLM 큐 분리, 테넌트별 가중치 라우팅과 무중단 컨슈머 인계로 해결한 기록입니다.
+      여러 테넌트가 함께 쓰던 OCR 구간의 선형 지연(17.9초에서 965.3초)을 READ DB 지표로 규명하고,
+      이미지 중복 디코드 축소, 테넌트별 OCR 큐·고정 슬롯 격리, DB 기반 가중치 라우팅과 무중단 컨슈머 인계로 재설계한 기록입니다.
     </p>
     <div class="project-stack">Java · Spring Boot · RabbitMQ · MariaDB · Prometheus · Grafana</div>
   </div>
@@ -84,7 +84,7 @@ description: "공개 오픈소스 프로젝트와 기술 블로그에서 다룬 
     </div>
     <p>
       Firebase Admin SDK 내부 스레드풀 과다 생성과 타임아웃 기반 메모리 누수를 진단하고,
-      AWS Lambda와 <code>asyncio.Semaphore</code> 기반 비동기 병렬 호출로 전환해 40만 건 발송 시간을 70분에서 4분으로 단축한 사례입니다.
+      AWS Lambda와 <code>asyncio.Semaphore</code> 기반 비동기 병렬 호출로 전환해 40만 토큰 드라이런(전처리·Lambda 호출 포함) 처리 시간을 70분에서 4분으로 단축한 사례입니다.
     </p>
     <div class="project-stack">Python · FastAPI · AWS Lambda · FCM HTTP v1 · asyncio</div>
   </div>

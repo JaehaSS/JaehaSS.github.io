@@ -2,7 +2,7 @@
 layout: post
 title: "FCM 서버 Bulk Push 성능 개선 과정(+FastAPI, HTTP v1 API)"
 date: 2025-01-19
-description: "FCM Bulk Push에서 Thread 과다 생산과 Memory Leak 문제를 Lambda와 비동기 처리로 해결하여 70분에서 4분으로 성능을 개선한 과정을 공유합니다."
+description: "FCM Bulk Push에서 Thread 과다 생산과 Memory Leak 문제를 Lambda와 비동기 처리로 해결하여 40만 토큰 드라이런 기준 70분에서 4분으로 성능을 개선한 과정을 공유합니다."
 tags: [PYTHON]
 tistory_id: 53
 ---
@@ -298,12 +298,12 @@ Semaphore 설정으로 동시 실행되는 Task 수가 제한되어 Port 개수 
 
 ## 정리
 
-Token 약 40만개를 보낼 때 성능:
+40만 토큰 드라이런(`dry_run`) 기준(전처리부터 AWS Lambda 호출까지 포함) 처리 시간:
 
 - **AS-IS**: 70분
 - **TO-BE**: 4분
 
-10배~20배 정도 성능 개선을 달성했습니다.
+약 70분에서 4분으로 처리 시간을 줄였습니다.
 
 성능 개선 과정에서 Semaphore, TCP Socket, Buffer Size, Port 개수 등 책으로만 공부했던 개념들을 실제 코드에 구현하면서 그 의미를 더욱 깊이 있게 이해할 수 있었습니다.
 

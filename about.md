@@ -26,10 +26,10 @@ description: "신재하(Jaeha Shin) — 백엔드, AI 추론 서빙, 에이전�
 - BentoML을 GPU별 1:1 페어로 분리해 GPU 4장 부하 테스트 기준 추론 파이프라인 전체 처리량 개선(0.7 → 2.1 RPS)
 - 복수 GPU 서버 라우팅, BentoML 워커 수 튜닝, 운영 문서 95만 장 단위 오분류 전수 분석과 원문 재생 검증
 
-### 배포·관측·비용 최적화
-- GitHub Actions, Self-Hosted Runner, 사설 Registry 기반 Blue-Green 무중단 배포 파이프라인 구축
-- Prometheus, Grafana, Node/Blackbox Exporter, cAdvisor 기반 서버·큐·JVM 모니터링 체계 구축
-- GCP CloudSQL에서 자체 MySQL 전환(월 1,000달러 → 300달러, RTO 1시간 이내 복원 훈련 검증) 및 AWS 비용 35% 절감
+### 배포·관측·인프라 가용성
+- GitHub Actions, Self-Hosted Runner, 사설 Registry 기반 Blue-Green 무중단 배포 파이프라인 구축(7개 프로젝트 확산)
+- Prometheus, Grafana, Node/Blackbox Exporter, cAdvisor 기반 서버·큐·JVM·NFS 2층 관측 체계 구축 및 AWS 비용 35% 절감
+- 공유 NFS 단일 장애 지점의 디렉터리 파일 1만 건 이상 누적 병목을 일자별 계층 로테이션·분할 압축으로 해소해, 약 2주에 1회 반복되던 서버 중단을 2026년 6월 이후 재발 0건으로 안정화
 
 ### AI 개발 도구와 에이전트 하네스(AX)
 - 여러 AI 코딩 에이전트를 격리된 `git worktree`에서 병렬 실행하고 diff·hunk 단위로 검토해 승인하는 데스크톱 IDE [Dojang](https://github.com/JaehaSS/dojang) 개발
